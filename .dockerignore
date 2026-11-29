@@ -12,3 +12,10 @@ docs/
 tests/
 .codex/
 .agents/
+
+**/*.exe
+**/*.msi
+**/*.dll
+**/*.p12
+**/*.pfx
+.aws/

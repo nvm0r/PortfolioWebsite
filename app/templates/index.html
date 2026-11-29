@@ -1,80 +1,203 @@
+{% macro bar(title, icon) %}
+  <div class="title-bar">
+    <h2><span aria-hidden="true">{{ icon }}</span> {{ title }}</h2>
+    <span class="window-controls" aria-hidden="true"><b>_</b><b>□</b><b>×</b></span>
+  </div>
+{% endmacro %}
 <!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Zhivko Petkov — cybersecurity student. A personal portfolio exploring security, cloud infrastructure, and automation.">
-  <meta name="theme-color" content="#08090d">
+  <meta name="description" content="Zhivko Petkov — cybersecurity student. Projects in security, cloud infrastructure, and automation.">
+  <meta name="theme-color" content="#050806">
   <title>{{ profile.name }} — {{ profile.role }}</title>
   <link rel="icon" href="{{ url_for('static', filename='images/favicon.svg') }}" type="image/svg+xml">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
   <script src="{{ url_for('static', filename='js/main.js') }}" defer></script>
   <script src="{{ url_for('static', filename='js/ascii.js') }}" defer></script>
 </head>
-<body>
+<body id="home">
 <a class="skip-link" href="#main">Skip to content</a>
-<header class="site-header">
-  <div class="header-inner">
-    <button class="menu-toggle" aria-expanded="false" aria-controls="main-nav">MENU <span>+</span></button>
+<div class="desktop">
+  <header class="masthead">
+    <div class="masthead-inner">
+      <div>
+        <div class="masthead-flags"><span>▧ PERSONAL PORTFOLIO ▧</span><span class="warning">▲ ENTER AT YOUR OWN RISK</span></div>
+        <p class="masthead-caption">ZHIVKO PETKOV <b>//</b> SECURITY · CLOUD · AUTOMATION</p>
+      </div>
+      <div class="counter"><span class="hazard-symbols" aria-hidden="true"><b>☢</b><b>!</b><b>☣</b></span>
+        <span>Visitor counter</span><strong>00133742</strong><small>DECORATIVE DISPLAY</small>
+      </div>
+    </div>
     <nav id="main-nav" aria-label="Main navigation">
-      <a href="#about">About</a><a href="#projects">Projects</a><a href="#status">System</a>
-      <a class="nav-contact" href="#contact">Let's connect <span aria-hidden="true">↗</span></a>
+      <a class="bevel" href="#about">▣ About</a><a class="bevel" href="#skills">▤ Skills</a>
+      <a class="bevel" href="#projects">▦ Archive</a><a class="bevel" href="#status">◈ System</a>
+      <a class="bevel" href="#guestbook">✎ Guestbook</a><a class="bevel" href="#contact">✉ Contact</a>
     </nav>
-  </div>
-</header>
-<main id="main">
-  <section class="hero wrap" id="home" aria-labelledby="hero-heading">
-    <div class="hero-top mono"><span><i class="signal"></i> PERSONAL PORTFOLIO / {{ version }}</span><span class="hero-coordinate">SECURITY × CLOUD × AUTOMATION</span></div>
-    <div class="hero-grid">
-      <div class="hero-copy">
-        <div class="eyebrow"><span>01</span> // HELLO, WORLD</div>
-        <h1 id="hero-heading">{{ profile.first_name }}<br><span>{{ profile.last_name }}</span><b class="pink">.</b></h1>
-        <p class="role"><span aria-hidden="true">&gt;_</span> {{ profile.role }}</p>
-        <div class="hero-actions"><a class="button primary" href="#projects">Explore projects <span aria-hidden="true">↗</span></a>
-          {% if cv_available %}<a class="button secondary" href="{{ url_for('static', filename='docs/cv.pdf') }}" download>Download CV ↓</a>{% else %}<button class="button secondary" disabled>CV coming soon <span aria-hidden="true">↓</span></button>{% endif %}
+  </header>
+
+  <main id="main" class="window-grid">
+    <div class="column column-center">
+      <section class="window" aria-label="Imageboard introduction">
+        {{ bar('Anonymous imageboard', '▦') }}
+        <div class="post window-body">
+          <p class="post-meta"><span>&gt;&gt; {{ profile.handle }}</span> / introduction <b>#0001</b></p>
+          <div class="post-layout">
+            <div class="post-avatar" aria-hidden="true"><div class="portrait"><i></i></div><span>USER_PROFILE.DAT</span></div>
+            <div>
+              <h1>Welcome to the shell.</h1>
+              <p>I’m <strong>{{ profile.name }}</strong>, a {{ profile.role|lower }}. This is where I document the things I build and the systems I explore.</p>
+              <p class="post-quote">&gt; Current build: a Flask portfolio delivered through Docker, GitHub Actions, and AWS.</p>
+              <a href="#projects">View the project archive ↓</a>
+            </div>
+          </div>
         </div>
-        <div class="hero-social mono"><a href="{{ profile.github }}" target="_blank" rel="noopener noreferrer">GITHUB / {{ profile.handle }} ↗</a><span class="separator">/</span><a href="mailto:{{ profile.email }}">SAY HELLO ↗</a></div>
-      </div>
-      <div class="hero-art">
-        <div class="art-top mono"><span><span class="mint">◈</span> <span id="art-subject">{{ artwork.name|upper }}</span></span><span id="art-render">RENDER_{{ artwork.render_id }}</span></div>
-        <div class="art-canvas">
-          <span class="cross cross-tl" aria-hidden="true">+</span><span class="cross cross-br" aria-hidden="true">+</span>
-          <div class="orbital orbital-one" aria-hidden="true"></div><div class="orbital orbital-two" aria-hidden="true"></div>
-          <pre class="ghost" data-gallery="{{ gallery|tojson|forceescape }}" aria-label="Randomly generated ASCII illustration: {{ artwork.name }}" role="img">{{ artwork.art }}</pre>
-          <span class="art-caption mono">[ IDENTITY: HUMAN / CURIOSITY: UNLIMITED ]</span>
+      </section>
+
+      <section class="window project-window" id="projects" aria-labelledby="projects-heading">
+        <div class="title-bar"><h2 id="projects-heading">▣ Project archive</h2><span class="window-controls" aria-hidden="true"><b>_</b><b>□</b><b>×</b></span></div>
+        <div class="window-body archive-body">
+          <div class="archive-label"><span>INDEX OF /PROJECTS</span><a href="{{ profile.github }}" target="_blank" rel="noopener noreferrer">GitHub profile ↗</a></div>
+          <div class="archive-grid">
+            <article class="project">
+              <h3>GHOST//SHELL portfolio</h3>
+              <details>
+                <summary>
+                  <span class="thumbnail thumbnail-green" aria-hidden="true">
+                    <b>▣ pipeline.log</b><span>$ build portfolio<br><i>[OK]</i> pytest<br><i>[OK]</i> docker build<br><i>[OK]</i> publish → ECR</span>
+                  </span>
+                  <span class="archive-toggle">Open project dossier</span>
+                </summary>
+                <div class="project-details">
+                  <p>A portfolio, a pipeline, and a proving ground.</p>
+                  <p>Responsive Flask site with automated tests, Docker images published to ECR, and deployment to ECS Express.</p>
+                  <p>Next milestone: demonstrate the gated automatic deployment to ECS.</p>
+                  <ul class="tags"><li>Flask</li><li>Docker</li><li>GitHub Actions</li><li>AWS</li></ul>
+                  <a href="https://github.com/nvm0r/PortfolioWebsite" target="_blank" rel="noopener noreferrer">Portfolio repository ↗</a>
+                </div>
+              </details>
+            </article>
+            <article class="project" id="password-manager" aria-labelledby="password-manager-title">
+              <h3 id="password-manager-title">{{ password_manager.title }}</h3>
+              <details>
+                <summary>
+                  <span class="thumbnail thumbnail-pink" aria-hidden="true">
+                    <b>▣ password_manager</b><span class="lock-art">[ * * * * ]<small>DETAILS PENDING</small></span>
+                  </span>
+                  <span class="archive-toggle">Open project dossier</span>
+                </summary>
+                <div class="project-details">
+                  <p>{{ password_manager.description }}</p>
+                  <ul class="tags">{% for technology in password_manager.technologies %}<li>{{ technology }}</li>{% endfor %}</ul>
+                  {% if password_repository %}<a href="{{ password_repository }}" target="_blank" rel="noopener noreferrer">GitHub repository ↗</a>{% endif %}
+                </div>
+              </details>
+              <div class="download">
+                {% if password_download %}
+                  <a id="password-download" class="bevel" href="{{ password_download }}" target="_blank" rel="noopener noreferrer">Download release ↗</a>
+                {% else %}
+                  <button id="password-download" class="bevel" type="button" disabled aria-describedby="password-download-note">Download unavailable</button>
+                  <p id="password-download-note">A public release download has not been configured yet.</p>
+                {% endif %}
+              </div>
+            </article>
+          </div>
+          <div class="archive-foot"><span class="hazard-stripe" aria-hidden="true"></span><span>CASE STUDIES UNDER CONSTRUCTION</span></div>
         </div>
-        <div class="terminal mono" aria-label="Profile introduction">
-          <div><span class="muted">~ / profile</span><span class="terminal-dots" aria-hidden="true">● ● ●</span></div>
-          <p><span class="mint">❯</span> whoami<br><span class="terminal-result">{{ profile.name }} · {{ profile.role|lower }}</span><br><span class="mint">❯</span> <span class="boot-line">build. break. learn. repeat.</span><span class="cursor" aria-hidden="true">▌</span></p>
-        </div>
-      </div>
+      </section>
     </div>
-    <div class="hero-bottom mono"><span>SCROLL TO EXPLORE <span class="mint">↓</span></span><span>LESS MAGIC. MORE UNDERSTANDING.</span></div>
-  </section>
 
-  <div class="ticker" aria-hidden="true"><div class="wrap">BUILD<span>✳</span>BREAK<span>✳</span>AUTOMATE<span>✳</span>LEARN<span>✳</span>REPEAT<span>✳</span></div></div>
-
-  <section class="section wrap" id="about" aria-label="About me">
-    <div class="section-heading"><div><p class="eyebrow"><span>02</span> // THE PERSON BEHIND THE PROMPT</p></div><span class="section-code mono">PROFILE.md</span></div>
-    <div class="about-grid"><div class="about-copy"><p class="lead">Hi, I'm Zhivko.<br>A cybersecurity student with a work-in-progress mindset.</p><p>This is my space to document the things I build and the systems I explore. A portfolio that grows alongside the learning, with room for experiments, better questions, and the occasional broken build.</p><p class="small-note">The current experiment? Turning this portfolio into a containerized application with a verifiable cloud delivery pipeline.</p></div>
-      <dl class="dossier"><div class="dossier-title mono"><span class="mint">⌁</span> USER_DOSSIER <span>READ_ONLY</span></div><div><dt>NAME</dt><dd>{{ profile.name }}</dd></div><div><dt>ROLE</dt><dd>{{ profile.role }}</dd></div><div><dt>HANDLE</dt><dd><a href="{{ profile.github }}">@{{ profile.handle }} ↗</a></dd></div><div><dt>CURRENT BUILD</dt><dd>This portfolio<span class="mini-tag">IN PROGRESS</span></dd></div></dl>
+    <div class="column column-left">
+      <section class="window" id="about" aria-label="About me">
+        {{ bar('About me', '▣') }}
+        <div class="window-body">
+          <p class="profile-name">{{ profile.name }}</p>
+          <p>{{ profile.role }}</p>
+          <a href="{{ profile.github }}" target="_blank" rel="noopener noreferrer">@{{ profile.handle }} on GitHub ↗</a>
+        </div>
+      </section>
+      <section class="window" id="skills" aria-label="Technical skills">
+        {{ bar('Technical skills', '▤') }}
+        <div class="window-body">
+          <dl class="skill-list">
+            <div><dt>Used in this portfolio</dt><dd>Python · Flask · pytest · Git · Docker · GitHub Actions · AWS ECR / ECS</dd></div>
+            <div><dt>Learning roadmap</dt><dd>Terraform</dd></div>
+          </dl>
+        </div>
+      </section>
+      <section class="window" id="contact" aria-label="Contact and CV">
+        {{ bar('Contact & CV', '✉') }}
+        <div class="window-body action-list">
+          {% if cv_available %}<a class="bevel" href="{{ url_for('static', filename='docs/cv.pdf') }}" download>↓ Download CV</a>
+          {% else %}<button class="bevel" type="button" disabled>CV coming soon</button>{% endif %}
+          <a href="mailto:{{ profile.email }}">{{ profile.email }}</a>
+        </div>
+      </section>
+      <section class="window badges-window" aria-label="Web badges">
+        {{ bar('Web badges', '▧') }}
+        <div class="window-body badges"><span>▣ FLASK<br>POWERED</span><span>&gt;_ VIEW<br>SOURCE</span><span>♥ SMALL<br>WEB</span></div>
+      </section>
+      <section class="window" aria-label="ASCII gallery">
+        {{ bar('ASCII gallery', '▞') }}
+        <div class="window-body">
+          <div class="art-canvas">
+            <pre class="ghost{% if artwork.wide %} art-wide{% endif %}" data-gallery="{{ gallery|tojson|forceescape }}" aria-label="Randomly generated ASCII illustration: {{ artwork.name }}" role="img">{{ artwork.art }}</pre>
+          </div>
+          <div class="art-caption"><span id="art-subject">{{ artwork.name|upper }}</span><span id="art-render">RENDER_{{ artwork.render_id }}</span></div>
+        </div>
+      </section>
     </div>
-  </section>
 
-  <section class="section wrap" id="projects" aria-labelledby="projects-heading">
-    <div class="section-heading"><div><p class="eyebrow"><span>03</span> // SHOW YOUR WORK</p><h2 id="projects-heading">Selected <span class="muted">experiments.</span></h2></div><a class="text-link mono" href="{{ profile.github }}" target="_blank" rel="noopener noreferrer">GITHUB PROFILE ↗</a></div>
-    <article class="project featured"><div class="project-art" aria-hidden="true"><div class="project-art-label mono">DELIVERY_PIPELINE / BLUEPRINT</div><div class="pipeline-art"><span>&lt;/&gt;<small>SOURCE</small></span><b>→</b><span>✓<small>TEST</small></span><b>→</b><span>▣<small>BUILD</small></span><b>→</b><span>↑<small>DEPLOY</small></span></div><div class="code-art mono"><span>on:</span> push<br>&nbsp; <span>workflow:</span> build_something_real<br>&nbsp; <span>status:</span> <em>work_in_progress</em></div><div class="project-art-foot mono">FROM LOCALHOST TO THE CLOUD <span>↗</span></div></div><div class="project-body"><div class="project-meta mono"><span>PROJECT_001</span><span class="badge">IN PROGRESS</span></div><h3>A portfolio.<br>A pipeline. A proving ground.</h3><div class="tags"><span>Python / Flask</span><span>Docker · planned</span><span>GitHub Actions · planned</span></div><details><summary>Open project dossier <span aria-hidden="true">+</span></summary><div class="detail-content"><p><strong>Built:</strong> responsive portfolio, Flask routes, live app metadata, and route tests.</p><p><strong>Next:</strong> verify a local Docker image, add GitHub Actions, then configure AWS after cost and access approval. No cloud deployment is claimed.</p><p>Repository link pending. The GitHub link above opens the owner's profile.</p></div></details></div></article>
-    <article class="project-pending"><div class="pending-number mono">002<span>↗</span></div><div><p class="mono muted">CASE STUDY / DETAILS PENDING</p><h3>Innovatech infrastructure</h3><p>Reserved for an infrastructure case study. Scope, screenshots, and repository links are awaiting confirmation.</p></div><span class="pending-label mono">AWAITING BRIEF</span></article>
-  </section>
+    <aside class="column column-right" aria-label="Shell and system widgets">
+      <section class="window" aria-label="Simulated terminal">
+        {{ bar('The shell', '▸') }}
+        <div class="window-body terminal">
+          <p class="terminal-note">LOCAL SIMULATION</p>
+          <p><b>guest@ghost:~$</b> whoami<br>{{ profile.handle }} / {{ profile.role|lower }}</p>
+          <p><b>guest@ghost:~$</b> ls projects/<br>portfolio&nbsp; password-manager</p>
+          <p><b>guest@ghost:~$</b> <span class="cursor" aria-hidden="true">▉</span></p>
+        </div>
+      </section>
+      <section class="window" id="status" aria-label="Live application status">
+        {{ bar('System status', '◈') }}
+        <div class="window-body status">
+          <div class="status-top"><span>APP HEALTH</span><strong id="app-health" data-state="checking">CHECKING</strong></div>
+          <dl class="metadata">
+            <div><dt>Version</dt><dd id="app-version">{{ version }}</dd></div>
+            <div><dt>Environment</dt><dd id="app-environment">—</dd></div>
+            <div><dt>Commit</dt><dd id="app-commit">—</dd></div>
+            <div><dt>Platform</dt><dd id="app-platform">—</dd></div>
+          </dl>
+          <p id="status-message" role="status">Contacting application endpoints…</p>
+          <button id="refresh-status" class="bevel" type="button" hidden>↻ REFRESH STATUS</button>
+          <p class="status-links"><a href="/health">/health</a> · <a href="/api/version">/api/version</a></p>
+          <noscript><p>Open either endpoint to check the application.</p></noscript>
+        </div>
+      </section>
+      <section class="window" id="guestbook" aria-label="Guestbook">
+        {{ bar('Guestbook', '✎') }}
+        <div class="window-body guestbook">
+          <p class="terminal-note">READ-ONLY / JOKE ENTRIES</p>
+          <p><b>guest_404</b> &gt; Came for the source. Stayed for the borders.</p>
+          <p><b>floppy_disk</b> &gt; Please eject me safely this time.</p>
+          <p><b>localhost</b> &gt; It works on my machine.</p>
+        </div>
+      </section>
+      <details class="window easter-egg">
+        <summary>▧ mystery_floppy.txt</summary>
+        <p class="window-body">The floppy held exactly one file: <strong>final_final_v7.txt</strong>.</p>
+      </details>
+    </aside>
+  </main>
 
-  <section class="section wrap" id="status" aria-labelledby="status-heading">
-    <div class="section-heading"><div><p class="eyebrow"><span>04</span> // TRUST, BUT VERIFY</p><h2 id="status-heading">Under the <span class="muted">hood.</span></h2></div><span class="section-code mono">LIVE APPLICATION DATA</span></div>
-    <div class="monitor"><div class="monitor-header mono"><span><span class="mint">◈</span> SYSTEM_MONITOR</span><button id="refresh-status" type="button">↻ REFRESH STATUS</button></div><div class="monitor-grid"><div class="health-cell"><p class="mono muted">APP HEALTH</p><p id="app-health" class="health-value" data-state="checking">CHECKING</p><p id="status-message" role="status" aria-live="polite">Contacting this application's endpoints…</p></div><dl class="metadata"><div><dt>VERSION</dt><dd id="app-version">—</dd></div><div><dt>ENVIRONMENT</dt><dd id="app-environment">—</dd></div><div><dt>BUILD / COMMIT</dt><dd id="app-commit">—</dd></div><div><dt>PLATFORM</dt><dd id="app-platform">—</dd></div></dl></div><div class="monitor-footer mono"><span><span class="mint">↳</span> <a href="/health">GET /health</a> + <a href="/api/version">GET /api/version</a></span><span>APP RESPONSE ≠ INFRASTRUCTURE HEALTH</span></div></div>
-    <noscript><p>JavaScript is disabled. Open <a href="/health">/health</a> and <a href="/api/version">/api/version</a> to inspect the live responses.</p></noscript>
-  </section>
-
-  <section class="contact wrap" id="contact" aria-labelledby="contact-heading"><p class="eyebrow"><span>05</span> // ESTABLISH CONNECTION</p><div class="contact-grid"><div><h2 id="contact-heading">Good things start<br>with a <span>hello</span><b class="pink">.</b></h2><p>A project, an idea, or a conversation about how things work.<br>My inbox is a good place to start.</p><a class="email-link" href="mailto:{{ profile.email }}">{{ profile.email }} <span>↗</span></a></div><div class="contact-links"><a href="{{ profile.github }}" target="_blank" rel="noopener noreferrer"><span class="mono">01 / GITHUB</span><span>@{{ profile.handle }} ↗</span></a><a href="mailto:{{ profile.email }}"><span class="mono">02 / EMAIL</span><span>Send a message ↗</span></a>{% if cv_available %}<a href="{{ url_for('static', filename='docs/cv.pdf') }}" download><span class="mono">03 / RÉSUMÉ</span><span>Download CV ↓</span></a>{% else %}<div class="contact-unavailable"><span class="mono">03 / RÉSUMÉ</span><span>CV coming soon</span></div>{% endif %}</div></div></section>
-</main>
-<footer class="wrap footer mono"><a class="footer-mark" href="#home">Z<span class="mint">//</span>P</a><span>© 2026 {{ profile.name }}<br><span class="muted">Built with Python, Flask & a healthy dose of curiosity.</span></span><span class="footer-version">{{ version }}<br><span class="muted">NO COOKIES. JUST BYTES.</span></span><a href="#home" class="back-top" aria-label="Back to top">↑</a></footer>
+  <footer class="footer">
+    <span>◈ <span id="footer-health">CHECKING</span></span>
+    <span>BUILD <strong id="footer-version">{{ version }}</strong></span>
+    <span>GIT <strong id="footer-commit">—</strong></span>
+    <span>Flask · Jinja · CSS · JavaScript</span>
+    <a href="#home">↑ Top</a>
+  </footer>
+</div>
 </body>
 </html>

@@ -16,3 +16,10 @@ SKILLS = [
     {"id": "02", "symbol": "{ / }", "title": "Cloud & infrastructure", "tools": ["AWS", "Terraform", "ECR"], "state": "PROJECT ROADMAP"},
     {"id": "03", "symbol": "↳ ☐", "title": "Delivery & automation", "tools": ["Docker", "GitHub Actions", "Git"], "state": "PROJECT ROADMAP"},
 ]
+
+
+PASSWORD_MANAGER = {
+    "title": "Password manager",
+    "description": "My password manager application. Features and application details will be added after review.",
+    "technologies": ["Technology stack pending"],
+}

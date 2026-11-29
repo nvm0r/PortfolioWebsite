@@ -45,7 +45,7 @@ def test_metadata_defaults_are_local(monkeypatch):
     data = create_app({"TESTING": True}).test_client().get("/api/version").json
     assert data["environment"] == "local"
     assert data["commit"] == "uncommitted"
-    assert data["version"] == "v0.1.0-dev"
+    assert data["version"] == "v1.0.1"
 
 
 def test_missing_cv_has_no_dead_download_link(app, tmp_path):
@@ -105,9 +105,62 @@ def test_generated_art_fits_hero_and_changes_between_requests(app):
 def test_gallery_has_distinct_subjects_in_the_same_frame():
     gallery = generate_gallery()
     assert {item["id"] for item in gallery} == {
-        "ghost", "robot", "skull", "cat", "satellite", "moth", "portal"
+        "ghost", "robot", "skull", "cat", "satellite", "moth", "portal",
+        "doge", "linux", "spongebob", "disc", "garfield", "pixel-skull", "crt"
     }
-    assert len({item["art"] for item in gallery}) == 7
+    assert len({item["art"] for item in gallery}) == 14
     for item in gallery:
-        assert len(item["art"].splitlines()) == 20
-        assert all(len(row) == 35 for row in item["art"].splitlines())
+        lines = item["art"].splitlines()
+        assert len(lines) >= 20
+        assert len({len(row) for row in lines}) == 1
+        if item["id"] not in {"doge", "linux", "spongebob", "disc", "garfield"}:
+            assert len(lines) == 20
+            assert all(len(row) == 35 for row in lines)
+
+
+@pytest.mark.parametrize("url", ["", None, "javascript:alert(1)", "http://example.com/app.exe", "https://user:secret@example.com/app.exe", "https://[broken"])
+def test_password_download_missing_or_invalid_is_disabled(url):
+    client = create_app({"TESTING": True, "PASSWORD_MANAGER_DOWNLOAD_URL": url,
+                         "PASSWORD_MANAGER_REPOSITORY_URL": ""}).test_client()
+    html = client.get("/").get_data(as_text=True)
+    assert 'id="password-manager"' in html
+    assert "Technology stack pending" in html
+    assert '<button id="password-download"' in html
+    assert 'disabled aria-describedby="password-download-note"' in html
+    assert '<a id="password-download"' not in html
+
+
+def test_password_release_and_repository_links():
+    release = "https://github.com/example/password-manager/releases/download/v1.2.3/app.zip"
+    repository = "https://github.com/example/password-manager"
+    client = create_app({"TESTING": True, "PASSWORD_MANAGER_DOWNLOAD_URL": release,
+                         "PASSWORD_MANAGER_REPOSITORY_URL": repository}).test_client()
+    html = client.get("/").get_data(as_text=True)
+    assert f'href="{release}"' in html
+    assert f'href="{repository}"' in html
+    assert '<a id="password-download"' in html
+    assert '<button id="password-download"' not in html
+    assert "A public release download has not been configured" not in html
+
+
+def test_supplied_artwork_is_not_cropped():
+    from pathlib import Path
+    from textwrap import dedent
+    gallery = {item["id"]: item for item in generate_gallery()}
+    for key in ("doge", "linux", "spongebob", "disc", "garfield"):
+        original = Path(f"app/artwork/{key}.txt").read_text(encoding="utf-8")
+        expected = [line.rstrip() for line in dedent(original).strip("\n").splitlines()]
+        rendered = gallery[key]["art"].splitlines()
+        # Ignore frame-only padding while preserving the actual drawing.
+        assert [line.strip() for line in rendered if line.strip()] == [line.strip() for line in expected if line.strip()]
+
+
+def test_release_version_on_page_and_api(monkeypatch):
+    monkeypatch.delenv("APP_VERSION", raising=False)
+    import subprocess
+    sha = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
+    monkeypatch.setenv("GIT_SHA", sha)
+    client = create_app({"TESTING": True}).test_client()
+    assert client.get("/api/version").json["version"] == "v1.0.1"
+    assert client.get("/api/version").json["commit"] == sha
+    assert "v1.0.1" in client.get("/").get_data(as_text=True)

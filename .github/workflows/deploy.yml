@@ -67,7 +67,7 @@ jobs:
           max-task-count: "1"
           environment-variables: |
             [
-              {"name":"APP_VERSION","value":"v1.0.0"},
+              {"name":"APP_VERSION","value":"v1.0.1"},
               {"name":"APP_ENV","value":"production"},
               {"name":"APP_PLATFORM","value":"AWS ECS Express"},
               {"name":"GIT_SHA","value":"${{ github.sha }}"}

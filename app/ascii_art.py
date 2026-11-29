@@ -1,11 +1,47 @@
-"""Original terminal artwork, framed to a consistent 35 by 20 character grid."""
+"""Terminal artwork with uncropped frames and owner-supplied gallery assets."""
 
 import random
 import secrets
+from pathlib import Path
+from textwrap import dedent
 
 
 # Each subject is a separate composition, not a different face on the ghost.
 ARTWORKS = {
+    "pixel-skull": ("Pixel skull", r"""
+         #### ########
+       ##################
+      ####################
+      ######        ######
+      #####  ##  ##  #####
+      ####  #### #### ####
+      #####  ##  ##  #####
+       ####    ##    ####
+        ####  ####  ####
+         ###        ###
+        ##### # # # ####
+        ##### # # # ####
+         ###  # # #  ###
+          ############
+            ########
+"""),
+    "crt": ("Retro CRT terminal", r"""
+        .---------------------.
+       /_____________________/|
+       | .-----------------. ||
+       | | C:\> GHOST.EXE   | ||
+       | |                 | ||
+       | |  BOOT SEQUENCE  | ||
+       | |  [##########]   | ||
+       | |  SYSTEM READY   | ||
+       | |  >_             | ||
+       | '-----------------' ||
+       |_________o_____o_____|/
+             |________|
+          .---------------.
+         /_/___/___/___/_/|
+         '---------------'
+"""),
     "robot": ("Relay robot", r"""
               o
               |
@@ -125,12 +161,13 @@ ARTWORKS = {
 
 
 def frame_art(drawing):
-    lines = drawing.strip("\n").splitlines()
+    lines = dedent(drawing).strip("\n").splitlines()
     art_width = max(len(line) for line in lines)
-    left = (35 - art_width) // 2
-    rows = [(" " * left + line).ljust(35) for line in lines]
-    top = (20 - len(rows)) // 2
-    return "\n".join([" " * 35] * top + rows + [" " * 35] * (20 - top - len(rows)))
+    width, height = max(35, art_width), max(20, len(lines))
+    left = (width - art_width) // 2
+    rows = [(" " * left + line).ljust(width) for line in lines]
+    top = (height - len(rows)) // 2
+    return "\n".join([" " * width] * top + rows + [" " * width] * (height - top - len(rows)))
 
 
 def generate_gallery():
@@ -140,6 +177,14 @@ def generate_gallery():
     gallery.extend({"id": key, "name": name, "art": frame_art(drawing),
                     "render_id": secrets.token_hex(4).upper()}
                    for key, (name, drawing) in ARTWORKS.items())
+    for key, name in (("doge", "Doge"), ("linux", "Linux penguin"),
+                      ("spongebob", "SpongeBob"), ("disc", "Compact disc"),
+                      ("garfield", "Garfield")):
+        drawing = (Path(__file__).parent / "artwork" / f"{key}.txt").read_text(encoding="utf-8")
+        gallery.append({"id": key, "name": name, "art": frame_art(drawing),
+                        "render_id": secrets.token_hex(4).upper()})
+    for item in gallery:
+        item["wide"] = max(map(len, item["art"].splitlines())) > 35
     return gallery
 
 

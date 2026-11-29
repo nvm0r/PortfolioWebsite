@@ -1,123 +1,91 @@
-# Zhivko Petkov — personal portfolio
+# GHOST//SHELL — Zhivko Petkov
 
-A cybersecurity student's portfolio with an original terminal-inspired interface. Internal design codename: **GHOST//SHELL**. Built with Flask, Jinja, CSS, and vanilla JavaScript; no frontend build step, remote fonts, analytics, or database.
+Terminal-inspired portfolio built with Flask, Jinja, CSS and vanilla JavaScript.
+Release v1.0.1 contains the retro redesign and expanded ASCII gallery. CV and password manager downloads are deferred. The Git tag and AWS deployment require separate approval.
 
-## Current checkpoint
+## Release changes
 
-The local visual foundation and basic Flask functionality are implemented. Approved identity: Zhivko Petkov, cybersecurity student, [@nvm0r](https://github.com/nvm0r), zhivkop3@gmail.com.
+- Fourteen-subject ASCII gallery: procedural ghost, robot, digital and pixel skulls, cat, satellite, moth, portal, CRT terminal, and the owner's supplied Doge, Linux penguin, SpongeBob, compact disc and Garfield drawings.
+- Each browser reload advances a shuffled deck. No immediate repeats; every subject appears before the next cycle. Artwork still renders if storage is unavailable; cross-reload history requires storage.
+- Supplied drawings in `app/artwork/` retain their complete contents; wider art scales within the existing frame.
+- The homepage uses beveled windows, archive thumbnails, a simulated terminal, and a live status panel in a responsive layout. The visitor display and guestbook are decorative.
+- Password manager project card follows the archive design. Description and technology stack are explicitly pending; download is disabled until configured.
+- Portfolio project copy now reflects Docker, GitHub Actions, ECR and ECS delivery instead of calling them planned.
+- Version defaults to v1.0.1, including both deployment workflows. Existing test/build/publish jobs and the manual workflow remain; automatic deployment still requires a main push and `ENABLE_ECS_DEPLOY == 'true'`.
 
-- Responsive hero with original ASCII ghost, about, project toolkit, project dossiers, learning log, status, and contact.
-- Each page load selects a different subject: ghost, robot, skull, cat, satellite, moth, or portal. A shuffled deck visits all seven before repeating and prevents consecutive repeats. Only artwork IDs are saved locally in the browser. If browser storage is disabled, selection works but cannot remember earlier visits. The ghost also varies procedurally. No AI API or external service is required.
-- Mobile navigation, keyboard focus, skip link, reduced-motion CSS, native expandable project details.
-- Real `/health` and `/api/version` responses; the monitor clears stale data and shows UNAVAILABLE on failed requests.
-- CV is explicitly unavailable until a reviewed public PDF is supplied.
-- Skills are labeled as this project's stack or roadmap. Innovatech details, education dates, and further experience remain unconfirmed.
+## Local preview
 
-**Local Docker build/run is verified.** The Portfolio CI workflow runs tests on main pushes and pull requests, then builds a SHA-tagged Docker image only after tests pass. It does not push to a registry. Repository: https://github.com/nvm0r/PortfolioWebsite. ECR and cloud deployment remain later milestones; no cloud resources have been provisioned.
+The previous review container is `ghost-shell-v101-preview` at http://localhost:8082. The redesign preview uses `ghost-shell-retro-preview` at http://localhost:8083.
+The redesign preview is bound to localhost. Stop it with `docker stop ghost-shell-retro-preview`.
 
-## Run with Docker (PowerShell)
-
-`Dockerfile` uses Python 3.12.14 slim, Gunicorn, two workers, a non-root user, and an application health check. `requirements-docker.txt` adds the Linux server dependency separately from the Windows development requirements.
+To build another preview in PowerShell:
 
 ```powershell
-docker build -t ghost-shell-portfolio:v1 .
-docker images
-docker run -d --name ghost-shell -p 8081:8080 -e APP_VERSION=v1.0.0 -e APP_ENV=local-docker -e APP_PLATFORM=Docker ghost-shell-portfolio:v1
-docker ps
-docker logs ghost-shell
-Invoke-RestMethod http://localhost:8081/health
-Invoke-RestMethod http://localhost:8081/api/version
+$releaseSha = git rev-parse HEAD
+docker build --build-arg "GIT_SHA=$releaseSha" -t ghost-shell-portfolio:retro-preview .
+docker run -d --name ghost-shell-retro-preview -p 127.0.0.1:8083:8080 -e APP_ENV=local-preview ghost-shell-portfolio:retro-preview
+Invoke-RestMethod http://localhost:8083/health
+Invoke-RestMethod http://localhost:8083/api/version
 ```
 
-Open http://localhost:8081. Host port 8080 was already occupied during verification, so this container uses host port 8081 and container port 8080. The container is left running. Stop/start it with `docker stop ghost-shell` / `docker start ghost-shell`. To replace it after source changes, rebuild the image, stop the old container, run `docker rm ghost-shell`, then repeat the run command. No source files are mounted, so changes require rebuilding.
+If that container already exists, use `docker start ghost-shell-retro-preview` for the existing image, or a different container name and host port for a newly built image.
 
-## Run on this workspace (PowerShell)
+Local builds use the supplied Git HEAD as their commit metadata. Rebuild after committing to include the release SHA. CI builds with `${{ github.sha }}`, and an approved ECS deployment receives that same SHA. A plain local Python run defaults to `uncommitted` unless `GIT_SHA` is explicitly supplied.
 
-The `.venv` created during implementation is ready to use. From this folder:
+For Python development:
 
 ```powershell
 .\.venv\Scripts\python.exe -m flask --app app run --host 127.0.0.1 --port 5000
 ```
 
-Open **http://localhost:5000**. Stop with **Ctrl+C**. The development server is for local use.
+On a fresh machine, create a Python 3.12 virtual environment and install `requirements.txt` and `requirements-dev.txt`. `.env.example` documents environment variables; Flask does not automatically load it.
 
-Port 8080 returned a Windows socket permission error during implementation; 5000 was verified. If your terminal reports that a port is already in use, stop the existing preview first or select another available port.
+## Password manager metadata
 
-## Set up on a fresh machine
+Edit the approved title, description and technology list in `app/content.py` once the app is supplied. Configure optional links through environment variables:
 
-Install Python 3.11+ from the official Python distribution, then run:
+- `PASSWORD_MANAGER_DOWNLOAD_URL`: public HTTPS download URL, preferably `https://github.com/OWNER/REPO/releases/download/vX.Y.Z/ASSET`.
+- `PASSWORD_MANAGER_REPOSITORY_URL`: public HTTPS GitHub repository URL.
 
-```powershell
-py -3.11 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
-.\.venv\Scripts\python.exe -m flask --app app run --host 127.0.0.1 --port 5000
-```
+Empty or invalid links do not render actionable links. A configured download opens the external release asset; the portfolio does not host executables. Supplying a URL does not verify its existence. Check the real asset before enabling it. No application binary or credentials should be added to the repository or image. `.dockerignore` excludes common binaries and credential files.
 
-Use the version installed on your machine (for example `py -3.12`). No PowerShell activation or execution-policy change is necessary.
+Missing information: confirmed app title/features, languages/frameworks, repository URL, supported OS, release version and public release asset URL. No encryption or security claims are made without evidence.
 
-On the implementation machine, `py` selected Python 3.9 and the registered Store Python 3.11 could not launch. The app was instead tested with the bundled Python **3.12.14**. Its reduced runtime lacked `ensurepip`, so pip from the parent runtime installed packages into `.venv` using `pip --python`. This is a machine-specific setup detail, not an application requirement. If this environment is moved or its parent runtime is removed, recreate `.venv` with your regular Python installation.
-
-## Validate
+## Verification
 
 ```powershell
-.\.venv\Scripts\python.exe -m pytest -v --basetemp=.pytest_cache/tmp
-node --check app/static/js/main.js
-Invoke-RestMethod http://localhost:5000/health
-Invoke-RestMethod http://localhost:5000/api/version
+.\.venv\Scripts\python.exe -m pytest -q --basetemp=.pytest_cache/release-101-tmp
+node tests/ascii.test.cjs
+node --check app/static/js/ascii.js
+git diff --check
 ```
 
-Node is optional and used only for the JavaScript syntax check. The pytest temporary directory stays within the workspace because the automation sandbox's default temporary directory was not writable.
+Verify that the Docker container is healthy, both endpoints respond successfully, and the ASCII art and archive fit the viewport.
 
-Expected: **13 tests pass**; health is `{"status":"healthy"}`; metadata defaults to `v0.1.0-dev`, `local`, `uncommitted`, and `Local Python / Flask`.
+For visual review:
 
-Tests cover owner identity and sections, health, metadata configuration/defaults, CV absent/present behavior, static assets, security headers, and missing routes. The PDF fixture is a synthetic test file in a temporary directory, not a public CV.
+1. Open http://localhost:8083 and confirm v1.0.1 in the footer and system monitor.
+2. Reload to view all fourteen subjects, including the five supplied drawings. Confirm a different subject on each reload.
+3. Visit http://localhost:8083/#password-manager. Confirm pending metadata and the disabled Download unavailable button.
+4. Test desktop/mobile sizes, navigation, keyboard focus, project dossier and Refresh status.
+5. Review the portfolio project's updated stack and delivery description.
 
-## Configuration and editing
+## Release commands — only after review
 
-| File | Purpose |
-| --- | --- |
-| `app/content.py` | Approved identity, contact links, project toolkit |
-| `app/ascii_art.py` | Procedural ghost generator (35 columns × 20 rows) |
-| `app/templates/index.html` | Page sections, copy, project descriptions, original ASCII artwork |
-| `app/static/css/style.css` | Color tokens, typography, layout, responsive and reduced-motion rules |
-| `app/static/js/main.js` | Mobile menu, current section, live status requests |
-| `app/__init__.py` | Flask factory, endpoints, metadata, security headers |
-| `tests/test_app.py` | Backend and static resource checks |
-| `requirements.txt`, `requirements-dev.txt` | Pinned direct dependencies |
-| `.env.example` | Available non-secret settings (not loaded automatically) |
-| `docs/architecture.md` | Local request flow and intended next stages |
-| `docs/evidence/` | Actual captured screenshots and verification notes |
-
-Set metadata before starting the server, for example:
+The release includes the gated deployment job. Keep `ENABLE_ECS_DEPLOY` set to `false` while committing and pushing. The push runs tests, builds the Docker image, and publishes it to ECR. Tagging and ECS rollout are deferred.
 
 ```powershell
-$env:APP_VERSION = 'v0.2.0-dev'
-$env:APP_ENV = 'local'
-$env:GIT_SHA = 'uncommitted'
-$env:APP_PLATFORM = 'Local Python / Flask'
-.\.venv\Scripts\python.exe -m flask --app app run --host 127.0.0.1 --port 5000
+cd "C:\Users\zhivk\Desktop\2kurs shit\protwebsite"
+git status
+git diff --check
+git diff
+gh variable get ENABLE_ECS_DEPLOY
+# Confirm the result is false before continuing.
+git add -- .dockerignore .env.example Dockerfile README.md .github/workflows/ci.yml .github/workflows/deploy.yml app/__init__.py app/ascii_art.py app/artwork/doge.txt app/artwork/linux.txt app/artwork/spongebob.txt app/artwork/disc.txt app/artwork/garfield.txt app/content.py app/static/css/style.css app/static/js/ascii.js app/static/js/main.js app/static/images/binary-grid.svg app/templates/index.html tests/test_app.py tests/ascii.test.cjs
+git diff --cached --stat
+git diff --cached
+git commit -m "release: update portfolio to v1.0.1"
+git push origin main
 ```
 
-`APP_VERSION` is the single version source for the page and API. A future CI build should inject the actual full Git SHA and verified runtime labels. A successful health request verifies this application endpoint only; it does not measure uptime or prove the cloud infrastructure or CI pipeline is healthy.
-
-For a CV, review the intended public PDF for private information, create `app/static/docs/`, and place the authorized file at `app/static/docs/cv.pdf`. Both download links then appear automatically on the next page request. Restart Flask after Python/template changes; refresh after CSS/JS edits.
-
-## Review and evidence checklist
-
-1. Review identity and copy; confirm any additional biography before publishing.
-2. Open desktop, tablet (768px), and mobile (375px) views; inspect all sections.
-3. Tab through links and controls. Check visible focus, Enter on the project dossier, and Escape to close the mobile menu.
-4. Enable your OS/browser reduced-motion preference and confirm blinking/boot animation and smooth scrolling stop.
-5. Refresh the system monitor; verify local metadata. Stop the server, refresh the monitor without reloading the page, and confirm UNAVAILABLE. Restart and refresh to recover.
-6. Capture screenshots and test results. Never substitute mocked infrastructure results for real deployment evidence.
-
-## Next milestones
-
-1. Review the visual foundation and fill confirmed content.
-2. Add a lean non-root Docker image using Gunicorn; build and verify locally.
-3. Select/create the intended GitHub repository and add automatic PR/main tests and Docker build validation.
-4. Check current AWS service eligibility, region, pricing, and IAM requirements; obtain approval before billed resource provisioning.
-5. Configure repository-scoped GitHub OIDC, ECR, and the approved container host. Publish immutable SHA tags, explicitly select the new image, wait for rollout, and verify live health/version.
-6. Capture successful and intentionally failing CI evidence on a controlled branch. Demonstrate that failed tests prevent publish/deploy.
-
-The remaining cloud milestones require real account/repository configuration and cannot be represented as completed local work. See the [Flask installation documentation](https://flask.palletsprojects.com/en/stable/installation/) for upstream environment guidance.
+Do not manually trigger deployment or set `ENABLE_ECS_DEPLOY` to true until separately approved. Existing `/health` and `/api/version` routes are preserved; runtime environment values override defaults.

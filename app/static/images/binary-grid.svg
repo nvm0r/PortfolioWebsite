@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="163" height="125" viewBox="0 0 163 125">
+  <g fill="#41ba6d" fill-opacity=".32" font-family="monospace" font-size="8">
+    <text x="6" y="8" rotate="0">0<tspan x="6" dy="9">1</tspan><tspan x="6" dy="9">0</tspan><tspan x="6" dy="9">0</tspan><tspan x="6" dy="9">1</tspan></text>
+    <text x="38" y="48">1<tspan x="38" dy="9">0</tspan><tspan x="38" dy="9">1</tspan></text>
+    <text x="80" y="13">1<tspan x="80" dy="9">1</tspan><tspan x="80" dy="9">0</tspan><tspan x="80" dy="9">0</tspan></text>
+    <text x="125" y="72">0<tspan x="125" dy="9">1</tspan><tspan x="125" dy="9">1</tspan><tspan x="125" dy="9">0</tspan><tspan x="125" dy="9">1</tspan></text>
+    <text x="18" y="106">0<tspan x="18" dy="9">0</tspan></text>
+  </g>
+</svg>

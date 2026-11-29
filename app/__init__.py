@@ -1,17 +1,20 @@
 import os
 import secrets
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from flask import Flask, jsonify, render_template
 
-from .content import PROFILE, SKILLS
+from .content import PROFILE, SKILLS, PASSWORD_MANAGER
 from .ascii_art import generate_gallery
 
 
 def create_app(test_config=None):
     app = Flask(__name__)
     app.config.from_mapping(
-        APP_VERSION=os.getenv("APP_VERSION", "v0.1.0-dev"),
+        APP_VERSION=os.getenv("APP_VERSION", "v1.0.1"),
+        PASSWORD_MANAGER_DOWNLOAD_URL=os.getenv("PASSWORD_MANAGER_DOWNLOAD_URL", ""),
+        PASSWORD_MANAGER_REPOSITORY_URL=os.getenv("PASSWORD_MANAGER_REPOSITORY_URL", ""),
         APP_ENV=os.getenv("APP_ENV", "local"),
         GIT_SHA=os.getenv("GIT_SHA", "uncommitted"),
         APP_PLATFORM=os.getenv("APP_PLATFORM", "Local Python / Flask"),
@@ -26,7 +29,10 @@ def create_app(test_config=None):
         artwork = secrets.choice(gallery)
         return render_template("index.html", profile=PROFILE, skills=SKILLS,
                                cv_available=cv_available, version=app.config["APP_VERSION"],
-                               gallery=gallery, artwork=artwork)
+                               gallery=gallery, artwork=artwork,
+                               password_manager=PASSWORD_MANAGER,
+                               password_download=public_https_url(app.config["PASSWORD_MANAGER_DOWNLOAD_URL"]),
+                               password_repository=public_https_url(app.config["PASSWORD_MANAGER_REPOSITORY_URL"]))
 
     @app.get("/health")
     def health():
@@ -51,3 +57,16 @@ def create_app(test_config=None):
         return response
 
     return app
+
+
+def public_https_url(value):
+    """Only render configured public HTTPS links; never credentials or script URLs."""
+    if not isinstance(value, str) or not value or any(c.isspace() for c in value):
+        return None
+    try:
+        parsed = urlsplit(value)
+        if parsed.scheme == "https" and parsed.hostname and not parsed.username and not parsed.password:
+            return value
+    except ValueError:
+        pass
+    return None

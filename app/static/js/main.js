@@ -1,47 +1,28 @@
 "use strict";
 
-const menuButton = document.querySelector(".menu-toggle");
-const nav = document.querySelector("#main-nav");
-function closeMenu() {
-  nav.classList.remove("is-open");
-  menuButton.setAttribute("aria-expanded", "false");
+const navLinks = document.querySelectorAll('#main-nav a[href^="#"]');
+function updateCurrentTab() {
+  for (const link of navLinks) {
+    if (link.hash === window.location.hash) link.setAttribute("aria-current", "location");
+    else link.removeAttribute("aria-current");
+  }
 }
-menuButton.addEventListener("click", () => {
-  const open = menuButton.getAttribute("aria-expanded") !== "true";
-  menuButton.setAttribute("aria-expanded", String(open));
-  nav.classList.toggle("is-open", open);
-});
-nav.addEventListener("click", (event) => {
-  if (event.target.closest("a")) closeMenu();
-});
-document.addEventListener("keydown", (event) => {
-  if (event.key === "Escape" && menuButton.getAttribute("aria-expanded") === "true") {
-    closeMenu();
-    menuButton.focus();
-  }
-});
-window.matchMedia("(min-width: 761px)").addEventListener("change", closeMenu);
-
-const navLinks = [...nav.querySelectorAll('a[href^="#"]')];
-const observer = new IntersectionObserver((entries) => {
-  for (const entry of entries) {
-    if (!entry.isIntersecting) continue;
-    for (const link of navLinks) {
-      const active = link.hash === `#${entry.target.id}`;
-      link.classList.toggle("active", active);
-      if (active) link.setAttribute("aria-current", "location");
-      else link.removeAttribute("aria-current");
-    }
-  }
-}, { rootMargin: "-15% 0px -60% 0px", threshold: 0 });
-navLinks.forEach((link) => observer.observe(document.querySelector(link.hash)));
+window.addEventListener("hashchange", updateCurrentTab);
+updateCurrentTab();
 
 const refreshButton = document.querySelector("#refresh-status");
 const healthLabel = document.querySelector("#app-health");
 const statusMessage = document.querySelector("#status-message");
+const footerHealth = document.querySelector("#footer-health");
+const footerVersion = document.querySelector("#footer-version");
+const footerCommit = document.querySelector("#footer-commit");
 const fields = ["version", "environment", "commit", "platform"];
 async function refreshStatus() {
   refreshButton.disabled = true;
+  footerHealth.textContent = "CHECKING";
+  footerHealth.dataset.state = "checking";
+  footerCommit.textContent = "—";
+  footerCommit.removeAttribute("title");
   refreshButton.textContent = "↻ CHECKING…";
   healthLabel.textContent = "CHECKING";
   healthLabel.dataset.state = "checking";
@@ -64,14 +45,21 @@ async function refreshStatus() {
       node.textContent = field === "commit" && /^[a-f0-9]{40}$/i.test(metadata[field]) ? metadata[field].slice(0, 12) : metadata[field];
       node.title = metadata[field];
     });
+    footerVersion.textContent = metadata.version;
+    footerCommit.textContent = document.querySelector("#app-commit").textContent;
+    footerCommit.title = metadata.commit;
     const healthy = health.status === "healthy";
     healthLabel.textContent = healthy ? "HEALTHY" : "DEGRADED";
     healthLabel.dataset.state = healthy ? "healthy" : "degraded";
+    footerHealth.textContent = healthLabel.textContent;
+    footerHealth.dataset.state = healthLabel.dataset.state;
     statusMessage.textContent = healthy
       ? `Application responded. Checked at ${new Date().toLocaleTimeString()}.`
       : "The endpoint responded but did not report a healthy application.";
   } catch {
     healthLabel.textContent = "UNAVAILABLE";
+    footerHealth.textContent = "UNAVAILABLE";
+    footerHealth.dataset.state = "unavailable";
     healthLabel.dataset.state = "unavailable";
     statusMessage.textContent = "Could not verify application health and metadata. Try refreshing.";
     fields.forEach((field) => { const node = document.querySelector(`#app-${field}`); node.textContent = "—"; node.removeAttribute("title"); });
@@ -81,5 +69,6 @@ async function refreshStatus() {
     refreshButton.textContent = "↻ REFRESH STATUS";
   }
 }
+refreshButton.hidden = false;
 refreshButton.addEventListener("click", refreshStatus);
 refreshStatus();
